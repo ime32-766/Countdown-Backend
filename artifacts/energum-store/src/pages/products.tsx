@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useGetProducts } from "@workspace/api-client-react";
 import ProductCard from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, ShieldCheck } from "lucide-react";
 
-type Category = "all" | "SOMMEIL" | "FOCUS";
+type Category = "all" | "SOMMEIL" | "FOCUS" | "PACK";
 
 export default function ProductsPage() {
   const [category, setCategory] = useState<Category>("all");
@@ -20,6 +20,13 @@ export default function ProductsPage() {
     p.shortDescription.toLowerCase().includes(search.toLowerCase())
   );
 
+  const filterButtons: { value: Category; label: string }[] = [
+    { value: "all", label: "Tous" },
+    { value: "SOMMEIL", label: "Sommeil" },
+    { value: "FOCUS", label: "Focus" },
+    { value: "PACK", label: "Pack Duo" },
+  ];
+
   return (
     <div className="min-h-screen" data-testid="page-products">
       {/* Header */}
@@ -27,8 +34,13 @@ export default function ProductsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <h1 className="text-4xl font-black mb-2">Nos Produits</h1>
           <p className="text-muted-foreground text-lg">
-            Deux formules scientifiquement developpees pour votre bien-etre
+            Deux formules scientifiquement développées pour votre bien-être
           </p>
+          {/* Age notice */}
+          <div className="mt-4 inline-flex items-center gap-2 bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-sm font-semibold px-4 py-2 rounded-full">
+            <ShieldCheck className="w-4 h-4" />
+            Recommandé pour les personnes de 13 ans et plus
+          </div>
         </div>
       </div>
 
@@ -49,18 +61,26 @@ export default function ProductsPage() {
           </div>
 
           {/* Category filter */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <SlidersHorizontal className="w-4 h-4 text-muted-foreground" />
-            {(["all", "SOMMEIL", "FOCUS"] as Category[]).map((c) => (
+            {filterButtons.map(({ value, label }) => (
               <Button
-                key={c}
-                variant={category === c ? "default" : "outline"}
+                key={value}
+                variant={category === value ? "default" : "outline"}
                 size="sm"
-                onClick={() => setCategory(c)}
-                className={`font-semibold ${c === "SOMMEIL" && category === c ? "bg-blue-600 hover:bg-blue-500 border-blue-600" : c === "FOCUS" && category === c ? "bg-orange-500 hover:bg-orange-400 border-orange-500" : ""}`}
-                data-testid={`button-filter-${c}`}
+                onClick={() => setCategory(value)}
+                className={`font-semibold ${
+                  value === "SOMMEIL" && category === value
+                    ? "bg-blue-600 hover:bg-blue-500 border-blue-600"
+                    : value === "FOCUS" && category === value
+                    ? "bg-orange-500 hover:bg-orange-400 border-orange-500"
+                    : value === "PACK" && category === value
+                    ? "bg-purple-600 hover:bg-purple-500 border-purple-600"
+                    : ""
+                }`}
+                data-testid={`button-filter-${value}`}
               >
-                {c === "all" ? "Tous" : c}
+                {label}
               </Button>
             ))}
           </div>
@@ -75,7 +95,7 @@ export default function ProductsPage() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-muted-foreground text-lg">Aucun produit trouve.</p>
+            <p className="text-muted-foreground text-lg">Aucun produit trouvé.</p>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">

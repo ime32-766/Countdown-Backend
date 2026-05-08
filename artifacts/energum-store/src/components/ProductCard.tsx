@@ -20,10 +20,46 @@ type Product = {
 
 type Props = { product: Product };
 
+function getCategoryStyle(category: string) {
+  switch (category) {
+    case "SOMMEIL":
+      return {
+        badge: "bg-blue-600/90 text-white",
+        border: "hover:border-blue-500/50",
+        gradient: "bg-gradient-to-br from-blue-950 to-blue-800",
+        price: "text-blue-400",
+        button: "bg-blue-600 hover:bg-blue-500 btn-3d",
+        card3d: "card-3d",
+        label: "SOMMEIL",
+      };
+    case "FOCUS":
+      return {
+        badge: "bg-orange-500/90 text-white",
+        border: "hover:border-orange-500/50",
+        gradient: "bg-gradient-to-br from-orange-950 to-orange-800",
+        price: "text-orange-400",
+        button: "btn-3d-orange bg-orange-500 hover:bg-orange-400",
+        card3d: "card-3d-orange",
+        label: "FOCUS",
+      };
+    case "PACK":
+    default:
+      return {
+        badge: "bg-purple-600/90 text-white",
+        border: "hover:border-purple-500/50",
+        gradient: "bg-gradient-to-br from-purple-950 to-purple-800",
+        price: "text-purple-400",
+        button: "bg-purple-600 hover:bg-purple-500",
+        card3d: "",
+        label: "PACK DUO",
+      };
+  }
+}
+
 export default function ProductCard({ product }: Props) {
   const { addItem } = useCart();
   const { toast } = useToast();
-  const isSommeil = product.category === "SOMMEIL";
+  const style = getCategoryStyle(product.category);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -37,25 +73,19 @@ export default function ProductCard({ product }: Props) {
     });
     toast({
       title: "Ajouté au panier ✓",
-      description: `${product.name} — 299 DH`,
+      description: `${product.name} — ${product.price} DH`,
     });
   };
 
   return (
     <Link href={`/products/${product.id}`} data-testid={`card-product-${product.id}`}>
       <div
-        className={`card-3d ${isSommeil ? "" : "card-3d-orange"} group relative bg-card border border-border rounded-2xl overflow-hidden cursor-pointer ${
-          isSommeil ? "hover:border-blue-500/50" : "hover:border-orange-500/50"
-        }`}
+        className={`${style.card3d} group relative bg-card border border-border rounded-2xl overflow-hidden cursor-pointer ${style.border}`}
       >
         {/* Category badge */}
         <div className="absolute top-3 left-3 z-10">
-          <span
-            className={`text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm ${
-              isSommeil ? "bg-blue-600/90 text-white" : "bg-orange-500/90 text-white"
-            }`}
-          >
-            {product.category}
+          <span className={`text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm ${style.badge}`}>
+            {style.label}
           </span>
         </div>
         {product.isFeatured && (
@@ -67,13 +97,7 @@ export default function ProductCard({ product }: Props) {
         )}
 
         {/* Image */}
-        <div
-          className={`relative h-52 flex items-center justify-center overflow-hidden ${
-            isSommeil
-              ? "bg-gradient-to-br from-blue-950 to-blue-800"
-              : "bg-gradient-to-br from-orange-950 to-orange-800"
-          }`}
-        >
+        <div className={`relative h-52 flex items-center justify-center overflow-hidden ${style.gradient}`}>
           <img
             src={product.imageUrl}
             alt={product.name}
@@ -83,6 +107,10 @@ export default function ProductCard({ product }: Props) {
           {/* Free shipping badge */}
           <div className="absolute bottom-2 right-2 bg-green-600/90 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
             🚚 Livraison Gratuite
+          </div>
+          {/* Age badge */}
+          <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+            13+
           </div>
         </div>
 
@@ -118,7 +146,7 @@ export default function ProductCard({ product }: Props) {
           <div className="flex items-center justify-between">
             <div>
               <span
-                className={`font-black text-2xl ${isSommeil ? "text-blue-400" : "text-orange-400"}`}
+                className={`font-black text-2xl ${style.price}`}
                 data-testid={`text-price-${product.id}`}
               >
                 {product.price} DH
@@ -132,7 +160,7 @@ export default function ProductCard({ product }: Props) {
             <Button
               size="sm"
               onClick={handleAddToCart}
-              className={`btn-3d ${isSommeil ? "bg-blue-600 hover:bg-blue-500 btn-3d" : "btn-3d-orange bg-orange-500 hover:bg-orange-400"} text-white font-bold shadow-none`}
+              className={`${style.button} text-white font-bold shadow-none`}
               data-testid={`button-add-cart-${product.id}`}
             >
               <ShoppingCart className="w-4 h-4 mr-1" />
