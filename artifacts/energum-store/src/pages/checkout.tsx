@@ -6,20 +6,35 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Shield, Tag, CheckCircle, XCircle, ChevronRight, ArrowLeft, ShoppingBag } from "lucide-react";
+import {
+  Shield,
+  Tag,
+  CheckCircle,
+  XCircle,
+  ChevronRight,
+  ArrowLeft,
+  ShoppingBag,
+  Truck,
+} from "lucide-react";
 import { Link } from "wouter";
 
 const checkoutSchema = z.object({
   customerName: z.string().min(2, "Nom complet requis"),
   customerEmail: z.string().email("Email invalide"),
-  customerPhone: z.string().min(8, "Numero de telephone requis"),
-  shippingAddress: z.string().min(10, "Adresse complete requise"),
+  customerPhone: z.string().min(8, "Numéro de téléphone requis"),
+  shippingAddress: z.string().min(10, "Adresse complète requise"),
 });
-
 type CheckoutForm = z.infer<typeof checkoutSchema>;
 
 export default function CheckoutPage() {
@@ -52,10 +67,10 @@ export default function CheckoutPage() {
         onSuccess: (coupon) => {
           setCouponCode(couponInput.trim());
           setDiscount(coupon.discountAmount);
-          setCouponSuccess(`Coupon applique : -${coupon.discountAmount.toFixed(2)} € !`);
+          setCouponSuccess(`Coupon appliqué : -${coupon.discountAmount.toFixed(0)} DH !`);
         },
         onError: (err: unknown) => {
-          const message = (err as { data?: { error?: string } })?.data?.error ?? "Coupon invalide ou expire";
+          const message = (err as { data?: { error?: string } })?.data?.error ?? "Coupon invalide ou expiré";
           setCouponError(message);
           setDiscount(0);
           setCouponCode("");
@@ -106,7 +121,7 @@ export default function CheckoutPage() {
           <p className="text-muted-foreground">Ajoutez des produits pour continuer.</p>
         </div>
         <Link href="/products">
-          <Button className="font-bold">Decouvrir nos produits</Button>
+          <Button className="font-bold btn-3d">Découvrir nos produits</Button>
         </Link>
       </div>
     );
@@ -115,7 +130,11 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen" data-testid="page-checkout">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <Link href="/products" className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary text-sm mb-8 transition-colors" data-testid="link-back-from-checkout">
+        <Link
+          href="/products"
+          className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary text-sm mb-8 transition-colors"
+          data-testid="link-back-from-checkout"
+        >
           <ArrowLeft className="w-4 h-4" />
           Continuer mes achats
         </Link>
@@ -136,7 +155,12 @@ export default function CheckoutPage() {
                       <FormItem>
                         <FormLabel>Nom complet</FormLabel>
                         <FormControl>
-                          <Input placeholder="Jean Dupont" {...field} data-testid="input-customer-name" className="bg-secondary/50 border-border" />
+                          <Input
+                            placeholder="Jean Dupont"
+                            {...field}
+                            data-testid="input-customer-name"
+                            className="bg-secondary/50 border-border"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -150,7 +174,13 @@ export default function CheckoutPage() {
                         <FormItem>
                           <FormLabel>Email</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="jean@exemple.com" {...field} data-testid="input-customer-email" className="bg-secondary/50 border-border" />
+                            <Input
+                              type="email"
+                              placeholder="jean@exemple.com"
+                              {...field}
+                              data-testid="input-customer-email"
+                              className="bg-secondary/50 border-border"
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -161,9 +191,15 @@ export default function CheckoutPage() {
                       name="customerPhone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Telephone</FormLabel>
+                          <FormLabel>Téléphone</FormLabel>
                           <FormControl>
-                            <Input type="tel" placeholder="+33 6 00 00 00 00" {...field} data-testid="input-customer-phone" className="bg-secondary/50 border-border" />
+                            <Input
+                              type="tel"
+                              placeholder="+212 6 00 00 00 00"
+                              {...field}
+                              data-testid="input-customer-phone"
+                              className="bg-secondary/50 border-border"
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -178,7 +214,7 @@ export default function CheckoutPage() {
                         <FormLabel>Adresse de livraison</FormLabel>
                         <FormControl>
                           <Textarea
-                            placeholder="123 Rue de la Paix, 75001 Paris, France"
+                            placeholder="123 Rue Mohammed V, Casablanca, Maroc"
                             {...field}
                             rows={3}
                             data-testid="input-shipping-address"
@@ -203,7 +239,11 @@ export default function CheckoutPage() {
                 <div className="flex items-center gap-3 bg-green-950/30 border border-green-800/30 rounded-xl p-3">
                   <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
                   <span className="text-green-400 text-sm font-medium flex-1">{couponSuccess}</span>
-                  <button onClick={removeCoupon} className="text-muted-foreground hover:text-destructive text-xs" data-testid="button-remove-coupon">
+                  <button
+                    onClick={removeCoupon}
+                    className="text-muted-foreground hover:text-destructive text-xs"
+                    data-testid="button-remove-coupon"
+                  >
                     Retirer
                   </button>
                 </div>
@@ -234,32 +274,54 @@ export default function CheckoutPage() {
                   <span data-testid="text-coupon-error">{couponError}</span>
                 </div>
               )}
+              <p className="text-xs text-muted-foreground mt-3">
+                Essayez <span className="text-primary font-mono font-bold">WELCOME15</span> pour -15% •{" "}
+                <span className="text-primary font-mono font-bold">ENERGUM10</span> pour -10%
+              </p>
             </div>
 
-            {/* Guarantee */}
-            <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 rounded-xl p-4">
-              <Shield className="w-8 h-8 text-primary flex-shrink-0" />
-              <div>
-                <p className="font-bold text-sm">Garantie 30 Jours Satisfait ou Rembourse</p>
-                <p className="text-xs text-muted-foreground">Achetez en toute confiance. Remboursement integral garanti.</p>
+            {/* Free shipping + guarantee */}
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div className="flex items-center gap-3 bg-green-950/20 border border-green-800/30 rounded-xl p-4">
+                <Truck className="w-6 h-6 text-green-400 flex-shrink-0" />
+                <div>
+                  <p className="font-bold text-sm text-green-400">Livraison Gratuite</p>
+                  <p className="text-xs text-muted-foreground">Partout au Maroc — 2 à 4 jours</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 rounded-xl p-4">
+                <Shield className="w-6 h-6 text-primary flex-shrink-0" />
+                <div>
+                  <p className="font-bold text-sm">Garantie 30 Jours</p>
+                  <p className="text-xs text-muted-foreground">Satisfait ou remboursé</p>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Right: Order summary */}
-          <div className="space-y-4">
+          <div>
             <div className="bg-card border border-border rounded-2xl p-6 sticky top-20">
-              <h2 className="text-lg font-bold mb-5">Recapitulatif</h2>
+              <h2 className="text-lg font-bold mb-5">Récapitulatif</h2>
 
-              {/* Items */}
               <div className="space-y-3 mb-5">
                 {items.map((item) => (
-                  <div key={item.productId} className="flex items-center justify-between text-sm" data-testid={`order-item-${item.productId}`}>
+                  <div
+                    key={item.productId}
+                    className="flex items-center justify-between text-sm"
+                    data-testid={`order-item-${item.productId}`}
+                  >
                     <div className="flex items-center gap-2">
-                      <div className={`w-2 h-2 rounded-full flex-shrink-0 ${item.category === "SOMMEIL" ? "bg-blue-500" : "bg-orange-500"}`} />
-                      <span className="text-muted-foreground truncate max-w-[180px]">{item.productName} x{item.quantity}</span>
+                      <div
+                        className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                          item.category === "SOMMEIL" ? "bg-blue-500" : "bg-orange-500"
+                        }`}
+                      />
+                      <span className="text-muted-foreground truncate max-w-[180px]">
+                        {item.productName} x{item.quantity}
+                      </span>
                     </div>
-                    <span className="font-medium ml-2">{(item.price * item.quantity).toFixed(2)} €</span>
+                    <span className="font-medium ml-2">{item.price * item.quantity} DH</span>
                   </div>
                 ))}
               </div>
@@ -267,33 +329,35 @@ export default function CheckoutPage() {
               <div className="border-t border-border pt-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Sous-total</span>
-                  <span data-testid="text-subtotal">{subtotal.toFixed(2)} €</span>
+                  <span data-testid="text-subtotal">{subtotal} DH</span>
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-sm text-green-400">
-                    <span>Reduction ({couponCode})</span>
-                    <span data-testid="text-discount">-{discount.toFixed(2)} €</span>
+                    <span>Réduction ({couponCode})</span>
+                    <span data-testid="text-discount">-{discount.toFixed(0)} DH</span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Livraison</span>
-                  <span className="text-green-400 font-medium">Gratuite</span>
+                  <span className="text-green-400 font-bold">Gratuite 🚚</span>
                 </div>
               </div>
 
               <div className="border-t border-border mt-4 pt-4 flex justify-between font-black text-xl">
                 <span>Total</span>
-                <span className="text-primary" data-testid="text-total">{total.toFixed(2)} €</span>
+                <span className="text-primary" data-testid="text-total">{total.toFixed(0)} DH</span>
               </div>
 
               <Button
                 type="submit"
                 form="checkout-form"
-                className="w-full mt-6 h-12 text-base font-bold"
+                className="w-full mt-6 h-12 text-base font-bold btn-3d"
                 disabled={createOrder.isPending}
                 data-testid="button-place-order"
               >
-                {createOrder.isPending ? "Traitement en cours..." : (
+                {createOrder.isPending ? (
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
                   <>
                     Commander maintenant
                     <ChevronRight className="w-5 h-5 ml-1" />
@@ -302,7 +366,7 @@ export default function CheckoutPage() {
               </Button>
 
               <p className="text-xs text-muted-foreground text-center mt-3">
-                Paiement securise — Livraison 2-4 jours ouvrables
+                Paiement sécurisé — Livraison gratuite 2-4 jours
               </p>
             </div>
           </div>
