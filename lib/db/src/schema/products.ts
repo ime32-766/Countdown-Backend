@@ -25,6 +25,7 @@ export const productsTable = pgTable("products", {
   imageUrl3: text("image_url_3"),
   benefits: jsonb("benefits").notNull().$type<string[]>().default([]),
   ingredients: text("ingredients"),
+  usageInstructions: text("usage_instructions"),
   quantity: integer("quantity").notNull().default(60),
   isActive: boolean("is_active").notNull().default(true),
   isFeatured: boolean("is_featured").notNull().default(false),

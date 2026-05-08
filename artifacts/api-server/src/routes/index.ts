@@ -5,9 +5,11 @@ import ordersRouter from "./orders";
 import couponsRouter from "./coupons";
 import promotionsRouter from "./promotions";
 import statsRouter from "./stats";
+import authRouter from "./auth";
 
 const router: IRouter = Router();
 
+router.use(authRouter);
 router.use(healthRouter);
 router.use(productsRouter);
 router.use(ordersRouter);

@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { ShoppingCart, Menu, X, LogOut, User, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/context/cart";
+import { useAuth } from "@/context/auth";
 import CartDrawer from "@/components/CartDrawer";
 import LoginModal from "@/components/LoginModal";
 import logoImg from "@assets/WhatsApp_Image_2026-05-07_at_17.24.16_1778199901589.jpeg";
@@ -9,10 +10,10 @@ import logoImg from "@assets/WhatsApp_Image_2026-05-07_at_17.24.16_1778199901589
 export default function Navbar() {
   const [location] = useLocation();
   const { totalItems } = useCart();
+  const { user, logout, loading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
-  const [user, setUser] = useState<string | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const links = [
@@ -20,25 +21,18 @@ export default function Navbar() {
     { href: "/products", label: "Produits" },
   ];
 
-  const handleLogout = () => {
-    setUser(null);
+  const handleLogout = async () => {
+    await logout();
     setUserMenuOpen(false);
   };
 
   return (
     <>
-      <nav
-        className="sticky top-0 z-40 border-b border-border/50 bg-background/90 backdrop-blur-md"
-        data-testid="navbar"
-      >
+      <nav className="sticky top-0 z-40 border-b border-border/50 bg-background/90 backdrop-blur-md" data-testid="navbar">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <Link
-              href="/"
-              className="flex items-center gap-2 group logo-3d"
-              data-testid="link-logo"
-            >
+            <Link href="/" className="flex items-center gap-2 group logo-3d" data-testid="link-logo">
               <img
                 src={logoImg}
                 alt="ENERGUM"
@@ -50,15 +44,13 @@ export default function Navbar() {
               </span>
             </Link>
 
-            {/* Desktop nav links */}
+            {/* Desktop nav */}
             <div className="hidden md:flex items-center gap-6">
               {links.map((l) => (
                 <Link
                   key={l.href}
                   href={l.href}
-                  className={`nav-link-3d text-sm font-semibold transition-colors hover:text-primary ${
-                    location === l.href ? "text-primary" : "text-muted-foreground"
-                  }`}
+                  className={`nav-link-3d text-sm font-semibold transition-colors hover:text-primary ${location === l.href ? "text-primary" : "text-muted-foreground"}`}
                   data-testid={`link-nav-${l.label.toLowerCase()}`}
                 >
                   {l.label}
@@ -66,7 +58,7 @@ export default function Navbar() {
               ))}
             </div>
 
-            {/* Right actions */}
+            {/* Right */}
             <div className="flex items-center gap-2">
               {/* Cart */}
               <button
@@ -75,65 +67,65 @@ export default function Navbar() {
                 data-testid="button-open-cart"
                 aria-label="Panier"
               >
-                <ShoppingCart className="w-5 h-5 text-foreground" />
+                <ShoppingCart className="w-5 h-5" />
                 {totalItems > 0 && (
-                  <span
-                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-accent text-accent-foreground text-xs font-black flex items-center justify-center animate-bounce"
-                    data-testid="text-cart-count"
-                  >
+                  <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-accent text-accent-foreground text-xs font-black flex items-center justify-center" data-testid="text-cart-count">
                     {totalItems}
                   </span>
                 )}
               </button>
 
-              {/* Login / User */}
-              {user ? (
-                <div className="relative">
-                  <button
-                    onClick={() => setUserMenuOpen(!userMenuOpen)}
-                    className="login-btn-3d flex items-center gap-2 pl-3 pr-2 py-2 rounded-xl border border-primary/40 bg-primary/10 hover:bg-primary/20 transition-colors text-sm font-semibold text-primary"
-                    data-testid="button-user-menu"
-                  >
-                    <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                      <User className="w-3 h-3 text-primary-foreground" />
-                    </div>
-                    <span className="hidden sm:block max-w-[80px] truncate">{user}</span>
-                    <ChevronDown className={`w-3 h-3 transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
-                  </button>
-                  {userMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-48 bg-card border border-border rounded-xl shadow-xl py-2 z-50">
-                      <div className="px-3 py-2 border-b border-border mb-1">
-                        <p className="text-xs text-muted-foreground">Connecté en tant que</p>
-                        <p className="text-sm font-semibold truncate">{user}</p>
+              {/* Auth */}
+              {!loading && (
+                user ? (
+                  <div className="relative">
+                    <button
+                      onClick={() => setUserMenuOpen(!userMenuOpen)}
+                      className="login-btn-3d hidden sm:flex items-center gap-2 pl-3 pr-2 py-2 rounded-xl border border-primary/40 bg-primary/10 hover:bg-primary/20 transition-colors text-sm font-bold text-primary"
+                      data-testid="button-user-menu"
+                    >
+                      <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-[10px] font-black text-primary-foreground">
+                        {user.name[0].toUpperCase()}
                       </div>
-                      <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
-                        data-testid="button-logout"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        Se déconnecter
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <button
-                  onClick={() => setLoginOpen(true)}
-                  className="login-btn-3d hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/40 bg-primary/10 hover:bg-primary/20 transition-colors text-sm font-bold text-primary"
-                  data-testid="button-open-login"
-                >
-                  <User className="w-4 h-4" />
-                  Connexion
-                </button>
+                      <span className="max-w-[80px] truncate">{user.name.split(" ")[0]}</span>
+                      <ChevronDown className={`w-3 h-3 transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
+                    </button>
+
+                    {userMenuOpen && (
+                      <div className="absolute right-0 mt-2 w-56 bg-card border border-border rounded-xl shadow-2xl py-2 z-50">
+                        <div className="px-4 py-3 border-b border-border">
+                          <p className="text-xs text-muted-foreground">Connecté en tant que</p>
+                          <p className="text-sm font-bold truncate">{user.name}</p>
+                          <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                        </div>
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors mt-1"
+                          data-testid="button-logout"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          Se déconnecter
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setLoginOpen(true)}
+                    className="login-btn-3d hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/40 bg-primary/10 hover:bg-primary/20 transition-colors text-sm font-bold text-primary"
+                    data-testid="button-open-login"
+                  >
+                    <User className="w-4 h-4" />
+                    Connexion
+                  </button>
+                )
               )}
 
-              {/* Mobile menu toggle */}
+              {/* Mobile toggle */}
               <button
                 className="md:hidden icon-3d p-2 rounded-xl hover:bg-secondary transition-colors"
                 onClick={() => setMobileOpen(!mobileOpen)}
                 data-testid="button-mobile-menu"
-                aria-label="Menu"
               >
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -149,15 +141,13 @@ export default function Navbar() {
                 key={l.href}
                 href={l.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block py-2.5 px-3 rounded-lg text-sm font-semibold transition-colors hover:bg-secondary hover:text-primary ${
-                  location === l.href ? "text-primary bg-primary/10" : "text-muted-foreground"
-                }`}
+                className={`block py-2.5 px-3 rounded-lg text-sm font-semibold transition-colors hover:bg-secondary hover:text-primary ${location === l.href ? "text-primary bg-primary/10" : "text-muted-foreground"}`}
                 data-testid={`link-mobile-${l.label.toLowerCase()}`}
               >
                 {l.label}
               </Link>
             ))}
-            {!user && (
+            {!loading && !user && (
               <button
                 onClick={() => { setMobileOpen(false); setLoginOpen(true); }}
                 className="w-full flex items-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold text-primary hover:bg-primary/10 transition-colors"
@@ -166,25 +156,26 @@ export default function Navbar() {
                 Connexion / Inscription
               </button>
             )}
-            {user && (
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                Se déconnecter
-              </button>
+            {!loading && user && (
+              <>
+                <div className="px-3 py-2 text-xs text-muted-foreground border-t border-border pt-3">
+                  Connecté : <span className="font-semibold text-foreground">{user.name}</span>
+                </div>
+                <button
+                  onClick={() => { handleLogout(); setMobileOpen(false); }}
+                  className="w-full flex items-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Se déconnecter
+                </button>
+              </>
             )}
           </div>
         )}
       </nav>
 
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-      <LoginModal
-        open={loginOpen}
-        onClose={() => setLoginOpen(false)}
-        onLogin={(name) => setUser(name)}
-      />
+      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
     </>
   );
 }
