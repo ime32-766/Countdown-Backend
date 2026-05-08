@@ -1,8 +1,9 @@
-import { Link } from "wouter";
-import { ShoppingCart, Star } from "lucide-react";
+import { useState } from "react";
+import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/cart";
 import { useToast } from "@/hooks/use-toast";
+import ProductQuickView from "@/components/ProductQuickView";
 
 type Product = {
   id: number;
@@ -57,12 +58,13 @@ function getCategoryStyle(category: string) {
 }
 
 export default function ProductCard({ product }: Props) {
+  const [showQuickView, setShowQuickView] = useState(false);
   const { addItem } = useCart();
   const { toast } = useToast();
   const style = getCategoryStyle(product.category);
 
   const handleAddToCart = (e: React.MouseEvent) => {
-    e.preventDefault();
+    e.stopPropagation();
     addItem({
       productId: product.id,
       productName: product.name,
@@ -78,9 +80,11 @@ export default function ProductCard({ product }: Props) {
   };
 
   return (
-    <Link href={`/products/${product.id}`} data-testid={`card-product-${product.id}`}>
+    <>
       <div
+        onClick={() => setShowQuickView(true)}
         className={`${style.card3d} group relative bg-card border border-border rounded-2xl overflow-hidden cursor-pointer ${style.border}`}
+        data-testid={`card-product-${product.id}`}
       >
         {/* Category badge */}
         <div className="absolute top-3 left-3 z-10">
@@ -104,11 +108,9 @@ export default function ProductCard({ product }: Props) {
             className="h-44 w-auto object-contain transition-transform duration-500 group-hover:scale-110"
             data-testid={`img-product-${product.id}`}
           />
-          {/* Free shipping badge */}
           <div className="absolute bottom-2 right-2 bg-green-600/90 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
             🚚 Livraison Gratuite
           </div>
-          {/* Age badge */}
           <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
             13+
           </div>
@@ -122,7 +124,6 @@ export default function ProductCard({ product }: Props) {
           <p className="text-muted-foreground text-sm mb-3 line-clamp-2">
             {product.shortDescription}
           </p>
-
 
           {/* Price + CTA */}
           <div className="flex items-center justify-between">
@@ -151,6 +152,13 @@ export default function ProductCard({ product }: Props) {
           </div>
         </div>
       </div>
-    </Link>
+
+      {showQuickView && (
+        <ProductQuickView
+          product={product}
+          onClose={() => setShowQuickView(false)}
+        />
+      )}
+    </>
   );
 }

@@ -10,7 +10,7 @@ const registerSchema = z.object({
   name: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
   email: z.string().email("Email invalide"),
   password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
-  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format de date invalide (AAAA-MM-JJ)"),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format de date invalide").optional(),
 });
 
 const loginSchema = z.object({
@@ -38,17 +38,6 @@ router.post("/auth/register", async (req, res): Promise<void> => {
 
   const { name, email, password, dateOfBirth } = parsed.data;
 
-  const age = calculateAge(dateOfBirth);
-  if (age < 13) {
-    res.status(400).json({ error: "Vous devez avoir au moins 13 ans pour créer un compte." });
-    return;
-  }
-
-  if (age > 120) {
-    res.status(400).json({ error: "Date de naissance invalide." });
-    return;
-  }
-
   const [existing] = await db
     .select({ id: usersTable.id })
     .from(usersTable)
@@ -67,7 +56,7 @@ router.post("/auth/register", async (req, res): Promise<void> => {
       name,
       email: email.toLowerCase(),
       passwordHash,
-      dateOfBirth,
+      dateOfBirth: dateOfBirth ?? null,
     })
     .returning({ id: usersTable.id, name: usersTable.name, email: usersTable.email });
 

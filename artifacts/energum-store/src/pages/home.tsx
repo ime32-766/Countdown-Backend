@@ -17,8 +17,8 @@ import {
   Sun,
   ChevronRight,
   Users,
-  Star,
-  Package,
+  MessageSquare,
+  X,
   Zap,
 } from "lucide-react";
 import productImage from "@assets/WhatsApp_Image_2026-05-07_at_16.54.29_1778198481507.jpeg";
@@ -33,13 +33,6 @@ function getTimeLeft(endsAt: string) {
   return { hours: Math.floor(s / 3600), minutes: Math.floor((s % 3600) / 60), seconds: s % 60 };
 }
 
-const testimonials = [
-  { name: "Sophie M.", rating: 5, comment: "ENERGUM SOMMEIL a transformé mes nuits. Je me réveille reposée et pleine d'énergie !", product: "SOMMEIL", location: "Paris" },
-  { name: "Karim B.", rating: 5, comment: "FOCUS me donne la concentration dont j'ai besoin pour mes journées de travail intense.", product: "FOCUS", location: "Lyon" },
-  { name: "Fatima Z.", rating: 5, comment: "Produit naturel et efficace. ENERGUM SOMMEIL m'a aidée à retrouver un sommeil profond.", product: "SOMMEIL", location: "Casablanca" },
-  { name: "Youssef A.", rating: 5, comment: "FOCUS est devenu indispensable dans ma routine du matin. Concentration et clarté garanties.", product: "FOCUS", location: "Marrakech" },
-];
-
 export default function HomePage() {
   const { data: products } = useGetProducts({ featured: true });
   const { data: promotion } = useGetActivePromotion({
@@ -47,6 +40,7 @@ export default function HomePage() {
   });
   const { data: stats } = useGetStoreStats();
   const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number } | null>(null);
+  const [showReviewModal, setShowReviewModal] = useState(false);
 
   useEffect(() => {
     if (!promotion) return;
@@ -141,7 +135,7 @@ export default function HomePage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
               {[
                 { icon: Users, value: stats.satisfiedCustomers.toLocaleString("fr-FR") + "+", label: "Clients satisfaits" },
-                { icon: Star, value: stats.averageRating.toFixed(1) + "/5", label: "Note moyenne" },
+                { icon: Award, value: stats.averageRating.toFixed(1) + "/5", label: "Note moyenne" },
                 { icon: Shield, value: stats.guaranteeDays + " jours", label: "Garantie satisfait" },
                 { icon: Truck, value: "Gratuite", label: "Livraison partout" },
               ].map((s, i) => (
@@ -180,63 +174,6 @@ export default function HomePage() {
               ))}
             </div>
           )}
-
-          {/* ── PACK DUO ── */}
-          <div className="mt-10 max-w-3xl mx-auto">
-            <div className="relative rounded-2xl overflow-hidden border border-border bg-gradient-to-br from-blue-950/40 via-card to-orange-950/30 p-7">
-              {/* Gradient border glow */}
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-600/10 via-transparent to-orange-500/10 pointer-events-none" />
-
-              <div className="flex flex-col sm:flex-row items-center gap-6 relative">
-                {/* Icon side */}
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <div className="icon-3d w-14 h-14 rounded-2xl bg-blue-900/60 flex items-center justify-center text-3xl border border-blue-700/40">
-                    🌙
-                  </div>
-                  <span className="text-2xl font-black text-muted-foreground">+</span>
-                  <div className="icon-3d icon-3d-orange w-14 h-14 rounded-2xl bg-orange-900/60 flex items-center justify-center text-3xl border border-orange-700/40">
-                    ⚡
-                  </div>
-                </div>
-
-                {/* Text */}
-                <div className="flex-1 text-center sm:text-left">
-                  <div className="flex items-center gap-2 justify-center sm:justify-start mb-1">
-                    <Package className="w-4 h-4 text-accent" />
-                    <span className="text-xs font-bold text-accent uppercase tracking-wider">Offre Pack Duo</span>
-                  </div>
-                  <h3 className="text-2xl font-black mb-1">SOMMEIL + FOCUS</h3>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    Les deux flacons réunis pour une performance complète — nuits réparatrices et journées productives.
-                    Économisez <span className="text-green-400 font-bold">69 DH</span> par rapport à l'achat séparé.
-                  </p>
-                  <div className="flex items-center gap-3 justify-center sm:justify-start flex-wrap">
-                    <span className="text-3xl font-black text-accent">529 DH</span>
-                    <span className="text-lg text-muted-foreground line-through">598 DH</span>
-                    <span className="text-xs font-bold bg-green-600/20 text-green-400 border border-green-600/30 px-2 py-0.5 rounded-full">
-                      -12% • Livraison Gratuite
-                    </span>
-                  </div>
-                </div>
-
-                {/* CTA */}
-                <div className="flex-shrink-0">
-                  <Link href="/checkout">
-                    <Button
-                      className="btn-3d btn-3d-orange bg-gradient-to-r from-orange-500 to-orange-400 hover:from-orange-400 hover:to-orange-300 text-white font-bold shadow-lg px-6 h-12 whitespace-nowrap"
-                      data-testid="button-pack-duo"
-                      onClick={() => {
-                        window.dispatchEvent(new CustomEvent("add-pack-duo"));
-                      }}
-                    >
-                      Prendre le Pack
-                      <ChevronRight className="w-4 h-4 ml-1" />
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
 
           <div className="text-center mt-8">
             <Link href="/products">
@@ -359,21 +296,47 @@ export default function HomePage() {
       {/* ── REVIEWS CTA ── */}
       <section className="py-20 bg-card/30" data-testid="section-reviews">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-yellow-500/10 border border-yellow-500/30 mb-6">
-            <Star className="w-8 h-8 text-yellow-400" />
-          </div>
-          <h2 className="text-4xl font-black mb-4">Donnez votre avis</h2>
-          <p className="text-muted-foreground text-lg mb-8 max-w-xl mx-auto">
-            Vous avez essayé nos produits ? Partagez votre expérience et aidez d'autres personnes à faire le bon choix.
+          <button
+            onClick={() => setShowReviewModal(true)}
+            className="inline-flex flex-col items-center gap-4 group"
+          >
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+              <MessageSquare className="w-8 h-8 text-primary" />
+            </div>
+            <span className="text-4xl font-black group-hover:text-primary transition-colors">Donnez votre avis</span>
+          </button>
+          <p className="text-muted-foreground text-lg mt-4 max-w-xl mx-auto">
+            Cliquez pour partager votre expérience avec nos produits.
           </p>
-          <Link href="/products">
-            <Button size="lg" className="btn-3d h-12 px-8 text-base font-bold bg-yellow-500 hover:bg-yellow-400 text-yellow-950" data-testid="button-leave-review">
-              <Star className="w-5 h-5 mr-2" />
-              Laisser un avis
-            </Button>
-          </Link>
         </div>
       </section>
+
+      {/* Review Modal */}
+      {showReviewModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setShowReviewModal(false)}>
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+          <div className="relative w-full max-w-md bg-card border border-border rounded-3xl p-7 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setShowReviewModal(false)} className="absolute top-4 right-4 w-8 h-8 rounded-xl bg-secondary flex items-center justify-center hover:bg-border transition-colors">
+              <X className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <MessageSquare className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-xl font-black">Laisser un commentaire</h3>
+                <p className="text-xs text-muted-foreground">Sur quel produit ?</p>
+              </div>
+            </div>
+            <Link href="/products" onClick={() => setShowReviewModal(false)}>
+              <Button className="w-full btn-3d font-bold">
+                Choisir un produit et commenter
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* ── GUARANTEE ── */}
       <section className="py-20 bg-gradient-to-r from-blue-950/50 to-background" data-testid="section-guarantee">

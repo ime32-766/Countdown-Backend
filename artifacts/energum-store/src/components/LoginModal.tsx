@@ -1,26 +1,10 @@
 import { useState } from "react";
-import { X, User, Lock, Mail, Eye, EyeOff, Zap, LogIn, Calendar, AlertCircle, CheckCircle2 } from "lucide-react";
+import { X, User, Lock, Mail, Eye, EyeOff, Zap, LogIn, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth, type RegisterData } from "@/context/auth";
 
 type Props = { open: boolean; onClose: () => void };
-
-function getAge(dob: string): number {
-  if (!dob) return 0;
-  const birth = new Date(dob);
-  const now = new Date();
-  let age = now.getFullYear() - birth.getFullYear();
-  const m = now.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
-  return age;
-}
-
-const MAX_DOB = (() => {
-  const d = new Date();
-  d.setFullYear(d.getFullYear() - 13);
-  return d.toISOString().split("T")[0];
-})();
 
 export default function LoginModal({ open, onClose }: Props) {
   const { login, register } = useAuth();
@@ -31,14 +15,11 @@ export default function LoginModal({ open, onClose }: Props) {
   const [success, setSuccess] = useState("");
 
   const [loginForm, setLoginForm] = useState({ email: "", password: "" });
-  const [regForm, setRegForm] = useState<RegisterData & { confirmPassword: string }>({
-    name: "", email: "", password: "", confirmPassword: "", dateOfBirth: "",
+  const [regForm, setRegForm] = useState<Omit<RegisterData, "dateOfBirth"> & { confirmPassword: string }>({
+    name: "", email: "", password: "", confirmPassword: "",
   });
 
   if (!open) return null;
-
-  const age = getAge(regForm.dateOfBirth);
-  const ageOk = regForm.dateOfBirth ? age >= 13 : true;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,18 +47,12 @@ export default function LoginModal({ open, onClose }: Props) {
       setError("Le mot de passe doit contenir au moins 8 caractères.");
       return;
     }
-    const userAge = getAge(regForm.dateOfBirth);
-    if (userAge < 13) {
-      setError("Vous devez avoir au moins 13 ans pour créer un compte.");
-      return;
-    }
     setLoading(true);
     try {
       await register({
         name: regForm.name,
         email: regForm.email,
         password: regForm.password,
-        dateOfBirth: regForm.dateOfBirth,
       });
       setSuccess("Compte créé avec succès !");
       setTimeout(onClose, 700);
@@ -189,7 +164,7 @@ export default function LoginModal({ open, onClose }: Props) {
               </Button>
               <div className="bg-primary/5 border border-primary/15 rounded-xl p-4">
                 <p className="text-xs font-semibold text-primary mb-2 flex items-center gap-1">
-                  <Zap className="w-3 h-3 fill-primary" />Avantages du compte ENERGUM
+                  <Zap className="w-3 h-3 fill-primary" /> Avantages du compte ENERGUM
                 </p>
                 <ul className="space-y-1 text-xs text-muted-foreground">
                   <li>✓ Suivi de vos commandes en temps réel</li>
@@ -203,7 +178,6 @@ export default function LoginModal({ open, onClose }: Props) {
           {/* REGISTER FORM */}
           {mode === "register" && (
             <form onSubmit={handleRegister} className="px-7 pb-7 space-y-4">
-              {/* Name */}
               <div className="relative">
                 <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input placeholder="Votre prénom et nom" value={regForm.name}
@@ -211,7 +185,6 @@ export default function LoginModal({ open, onClose }: Props) {
                   className="pl-10 bg-secondary/50 border-border h-11" required minLength={2} data-testid="input-name" />
               </div>
 
-              {/* Email */}
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input type="email" placeholder="Votre email" value={regForm.email}
@@ -219,36 +192,6 @@ export default function LoginModal({ open, onClose }: Props) {
                   className="pl-10 bg-secondary/50 border-border h-11" required autoComplete="email" data-testid="input-reg-email" />
               </div>
 
-              {/* Date of birth */}
-              <div className="space-y-1">
-                <div className="relative">
-                  <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    type="date"
-                    value={regForm.dateOfBirth}
-                    max={MAX_DOB}
-                    onChange={(e) => setRegForm({ ...regForm, dateOfBirth: e.target.value })}
-                    className="pl-10 bg-secondary/50 border-border h-11"
-                    required
-                    data-testid="input-dob"
-                  />
-                </div>
-                {regForm.dateOfBirth && !ageOk && (
-                  <p className="text-xs text-destructive flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" />
-                    Vous devez avoir au moins 13 ans pour vous inscrire.
-                  </p>
-                )}
-                {regForm.dateOfBirth && ageOk && age > 0 && age <= 120 && (
-                  <p className="text-xs text-green-400 flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Âge vérifié : {age} ans ✓
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground pl-1">Âge minimum : 13 ans</p>
-              </div>
-
-              {/* Password */}
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input type={showPassword ? "text" : "password"} placeholder="Mot de passe (min. 8 caractères)"
@@ -262,7 +205,6 @@ export default function LoginModal({ open, onClose }: Props) {
                 </button>
               </div>
 
-              {/* Confirm password */}
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input type={showPassword ? "text" : "password"} placeholder="Confirmer le mot de passe"
@@ -275,7 +217,6 @@ export default function LoginModal({ open, onClose }: Props) {
                 <p className="text-xs text-destructive -mt-2">Les mots de passe ne correspondent pas.</p>
               )}
 
-              {/* Password strength */}
               {regForm.password.length > 0 && (
                 <div className="space-y-1">
                   <div className="flex gap-1">
@@ -293,10 +234,7 @@ export default function LoginModal({ open, onClose }: Props) {
                 </div>
               )}
 
-              <Button type="submit" className="w-full h-11 font-bold btn-3d"
-                disabled={loading || !ageOk || (!!regForm.dateOfBirth && age < 13)}
-                data-testid="button-submit-register"
-              >
+              <Button type="submit" className="w-full h-11 font-bold btn-3d" disabled={loading} data-testid="button-submit-register">
                 {loading
                   ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   : <><User className="w-4 h-4 mr-2" />Créer mon compte</>
