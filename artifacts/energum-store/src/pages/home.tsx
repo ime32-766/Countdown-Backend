@@ -7,7 +7,6 @@ import {
   getGetActivePromotionQueryKey,
 } from "@workspace/api-client-react";
 import ProductCard from "@/components/ProductCard";
-import StarRating from "@/components/StarRating";
 import { Button } from "@/components/ui/button";
 import {
   Shield,
@@ -357,39 +356,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── REVIEWS ── */}
+      {/* ── REVIEWS CTA ── */}
       <section className="py-20 bg-card/30" data-testid="section-reviews">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-black mb-4">Ce que disent nos clients</h2>
-            <StarRating rating={4.9} />
-            <p className="text-muted-foreground mt-2">Plus de 1500 avis vérifiés</p>
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-yellow-500/10 border border-yellow-500/30 mb-6">
+            <Star className="w-8 h-8 text-yellow-400" />
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {testimonials.map((t, i) => (
-              <div
-                key={i}
-                className="feature-3d bg-card border border-border rounded-2xl p-5 cursor-default"
-                data-testid={`review-card-${i}`}
-              >
-                <StarRating rating={t.rating} size="sm" />
-                <p className="text-sm text-muted-foreground mt-3 leading-relaxed italic">"{t.comment}"</p>
-                <div className="mt-4 pt-4 border-t border-border flex items-center gap-2">
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                      t.product === "SOMMEIL" ? "bg-blue-900 text-blue-300" : "bg-orange-900 text-orange-300"
-                    }`}
-                  >
-                    {t.name[0]}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.location}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <h2 className="text-4xl font-black mb-4">Donnez votre avis</h2>
+          <p className="text-muted-foreground text-lg mb-8 max-w-xl mx-auto">
+            Vous avez essayé nos produits ? Partagez votre expérience et aidez d'autres personnes à faire le bon choix.
+          </p>
+          <Link href="/products">
+            <Button size="lg" className="btn-3d h-12 px-8 text-base font-bold bg-yellow-500 hover:bg-yellow-400 text-yellow-950" data-testid="button-leave-review">
+              <Star className="w-5 h-5 mr-2" />
+              Laisser un avis
+            </Button>
+          </Link>
         </div>
       </section>
 

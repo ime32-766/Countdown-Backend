@@ -396,137 +396,94 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        {/* ── Reviews ── */}
-        <div className="mt-14 grid lg:grid-cols-2 gap-12">
-          {/* Review list */}
-          <div>
-            <h2 className="text-2xl font-black mb-6">
-              Avis clients ({reviews?.length ?? 0})
-            </h2>
-            {!reviews || reviews.length === 0 ? (
-              <p className="text-muted-foreground">Aucun avis encore. Soyez le premier !</p>
-            ) : (
-              <div className="space-y-4">
-                {reviews.map((r) => (
-                  <div
-                    key={r.id}
-                    className="feature-3d bg-card border border-border rounded-xl p-5 cursor-default"
-                    data-testid={`review-${r.id}`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
-                          {r.authorName[0]}
-                        </div>
-                        <span className="font-semibold text-sm">{r.authorName}</span>
-                        {r.verifiedPurchase && (
-                          <span className="text-xs text-green-400 font-medium">Achat vérifié</span>
-                        )}
-                      </div>
-                      <div className="flex">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`w-3.5 h-3.5 ${
-                              i < r.rating ? "fill-yellow-400 text-yellow-400" : "text-muted"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{r.comment}</p>
-                    <p className="text-xs text-muted-foreground mt-2">
-                      {new Date(r.createdAt).toLocaleDateString("fr-FR")}
-                    </p>
-                  </div>
-                ))}
+        {/* ── Laisser un avis ── */}
+        <div className="mt-14">
+          <div className="bg-card border border-border rounded-2xl p-8">
+            <div className="flex flex-col items-center text-center mb-8">
+              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 ${isSommeil ? "bg-blue-900/60 border border-blue-700/40" : "bg-orange-900/60 border border-orange-700/40"}`}>
+                <Star className={`w-8 h-8 ${isSommeil ? "text-blue-400" : "text-orange-400"}`} />
               </div>
-            )}
-          </div>
-
-          {/* Review form */}
-          <div>
-            <h2 className="text-2xl font-black mb-6">Laisser un avis</h2>
-            <div className="bg-card border border-border rounded-2xl p-6">
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmitReview)} className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="authorName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Votre nom</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Jean Dupont"
-                            {...field}
-                            data-testid="input-review-name"
-                            className="bg-secondary/50 border-border"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="rating"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Note</FormLabel>
-                        <FormControl>
-                          <div className="flex gap-2">
-                            {[1, 2, 3, 4, 5].map((star) => (
-                              <button
-                                key={star}
-                                type="button"
-                                onClick={() => field.onChange(star)}
-                                className="icon-3d p-1"
-                                data-testid={`button-star-${star}`}
-                              >
-                                <Star
-                                  className={`w-6 h-6 ${
-                                    star <= field.value ? "fill-yellow-400 text-yellow-400" : "text-muted"
-                                  }`}
-                                />
-                              </button>
-                            ))}
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="comment"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Commentaire</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder="Partagez votre expérience avec ce produit..."
-                            {...field}
-                            rows={4}
-                            data-testid="input-review-comment"
-                            className="bg-secondary/50 border-border resize-none"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <Button
-                    type="submit"
-                    className="w-full btn-3d"
-                    disabled={createReview.isPending}
-                    data-testid="button-submit-review"
-                  >
-                    {createReview.isPending ? "Envoi en cours..." : "Publier mon avis"}
-                  </Button>
-                </form>
-              </Form>
+              <h2 className="text-2xl font-black mb-1">Laisser un avis</h2>
+              <p className="text-muted-foreground text-sm">Partagez votre expérience avec ce produit</p>
             </div>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmitReview)} className="space-y-4 max-w-xl mx-auto">
+                <FormField
+                  control={form.control}
+                  name="authorName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Votre nom</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Jean Dupont"
+                          {...field}
+                          data-testid="input-review-name"
+                          className="bg-secondary/50 border-border"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="rating"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Note</FormLabel>
+                      <FormControl>
+                        <div className="flex gap-2">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => field.onChange(star)}
+                              className="icon-3d p-1"
+                              data-testid={`button-star-${star}`}
+                            >
+                              <Star
+                                className={`w-6 h-6 ${
+                                  star <= field.value ? "fill-yellow-400 text-yellow-400" : "text-muted"
+                                }`}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="comment"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Commentaire</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Partagez votre expérience avec ce produit..."
+                          {...field}
+                          rows={4}
+                          data-testid="input-review-comment"
+                          className="bg-secondary/50 border-border resize-none"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button
+                  type="submit"
+                  className={`w-full btn-3d ${isSommeil ? "bg-blue-600 hover:bg-blue-500" : "btn-3d-orange bg-orange-500 hover:bg-orange-400"}`}
+                  disabled={createReview.isPending}
+                  data-testid="button-submit-review"
+                >
+                  {createReview.isPending ? "Envoi en cours..." : "Publier mon avis"}
+                </Button>
+              </form>
+            </Form>
           </div>
         </div>
       </div>

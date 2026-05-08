@@ -29,7 +29,7 @@ router.get("/stats/store", async (req, res): Promise<void> => {
     totalProducts: Number(productCount?.count ?? 0),
     totalOrders,
     totalRevenue,
-    satisfiedCustomers: totalOrders * 3 + 1500, // realistic estimate
+    satisfiedCustomers: 0,
     averageRating: reviewStats?.avg ? parseFloat(reviewStats.avg) : 4.8,
     guaranteeDays: 30,
   });
