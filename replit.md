@@ -1,44 +1,62 @@
-# [Project name]
+# ENERGUM Store
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+French dietary supplement e-commerce store selling SOMMEIL sleep gummies and FOCUS energy gummies.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080, proxied at `/api`)
+- `pnpm --filter @workspace/energum-store run dev` — run the frontend (port 22651, proxied at `/`)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `DATABASE_URL` — Postgres connection string, `SESSION_SECRET`
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite + Tailwind CSS (dark navy/blue/orange brand theme)
 - API: Express 5
-- DB: PostgreSQL + Drizzle ORM
+- DB: PostgreSQL + Drizzle ORM (`lib/db`)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
+- API codegen: Orval (from OpenAPI spec in `lib/api-spec`)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/energum-store/` — React/Vite frontend
+- `artifacts/api-server/` — Express 5 API server
+- `lib/db/src/schema/index.ts` — DB schema (products, reviews, orders, coupons, promotions)
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth for API contracts)
+- `lib/api-zod/src/generated/api/api.ts` — Generated Zod schemas + React Query hooks
+- `lib/api-zod/src/index.ts` — Single export: `export * from "./generated/api/api"` (must stay this way after codegen)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Contract-first API: OpenAPI spec → Orval codegen → Zod schemas + React Query hooks
+- Dark-only brand theme: deep navy background, electric blue primary, orange accent
+- SOMMEIL (blue) and FOCUS (orange) color differentiation throughout the UI
+- Coupon system validates server-side before order creation
+- Promotions drive a live countdown timer in the banner and hero section
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Homepage**: Hero with product image, live promo countdown, stats, featured products, testimonials, 30-day guarantee section
+- **Products page**: Grid with search + category filters (SOMMEIL/FOCUS)
+- **Product detail**: Images, benefits, reviews with star ratings, add-to-cart with quantity, leave-a-review form
+- **Checkout**: Customer info form, coupon code validation, order summary
+- **Order confirmation**: Full order details with guarantee reminder
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- French language throughout the UI
+- Dark deep-navy theme (same in light/dark modes — brand is always dark)
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- After running codegen, `lib/api-zod/src/index.ts` is overwritten to two lines. Restore it to `export * from "./generated/api/api"` (single export).
+- API server routes under `/api` — all paths served from the shared proxy at `localhost:80`.
+- Product images for seeded data use Unsplash; replace with real product photos as needed.
 
 ## Pointers
 
