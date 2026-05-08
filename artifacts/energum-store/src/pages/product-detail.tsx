@@ -11,7 +11,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCart } from "@/context/cart";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import StarRating from "@/components/StarRating";
 import {
   Shield,
   ChevronLeft,
@@ -200,15 +199,7 @@ export default function ProductDetailPage() {
               <h1 className="text-4xl font-black mt-3 mb-2" data-testid="text-product-name">
                 {productWithUsage.name}
               </h1>
-              {productWithUsage.averageRating != null && (
-                <div className="flex items-center gap-2">
-                  <StarRating rating={productWithUsage.averageRating} />
-                  <span className="text-sm text-muted-foreground">
-                    {productWithUsage.averageRating.toFixed(1)} ({productWithUsage.reviewCount} avis)
-                  </span>
                 </div>
-              )}
-            </div>
 
             <p className="text-muted-foreground leading-relaxed" data-testid="text-product-description">
               {productWithUsage.description}
@@ -389,7 +380,7 @@ export default function ProductDetailPage() {
               }`}
             >
               <p dir="rtl">
-                ⚠️ <strong>تحذير:</strong> مكمل غذائي مخصص للبالغين فوق 18 سنة. يُحفظ بعيداً عن متناول الأطفال.
+                ⚠️ <strong>تحذير:</strong> مكمل غذائي مخصص للاستعمال من سن 13 سنة فأكثر. يُحفظ بعيداً عن متناول الأطفال دون 13 سنة.
                 لا يُغني عن الدواء أو العلاج الطبي. استشر طبيبك قبل الاستخدام في حالة الحمل أو الرضاعة.
               </p>
             </div>

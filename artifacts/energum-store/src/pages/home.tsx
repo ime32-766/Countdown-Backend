@@ -315,7 +315,7 @@ export default function HomePage() {
                 ))}
               </div>
               <div className="mt-5 bg-blue-950/30 border border-blue-900/40 rounded-xl p-3 text-xs text-blue-300">
-                <p dir="rtl">⚠️ مخصص للبالغين فوق 18 سنة. يُحفظ بعيداً عن متناول الأطفال.</p>
+                <p dir="rtl">⚠️ مخصص للاستعمال من سن 13 سنة فأكثر. يُحفظ بعيداً عن متناول الأطفال دون 13 سنة.</p>
               </div>
             </div>
 
@@ -349,7 +349,7 @@ export default function HomePage() {
                 ))}
               </div>
               <div className="mt-5 bg-orange-950/30 border border-orange-900/40 rounded-xl p-3 text-xs text-orange-300">
-                <p dir="rtl">⚠️ مخصص للبالغين فوق 18 سنة. يُحفظ في مكان بارد وجاف.</p>
+                <p dir="rtl">⚠️ مخصص للاستعمال من سن 13 سنة فأكثر. يُحفظ في مكان بارد وجاف بعيداً عن متناول الأطفال دون 13 سنة.</p>
               </div>
             </div>
           </div>

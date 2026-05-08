@@ -12,6 +12,7 @@ import ProductsPage from "@/pages/products";
 import ProductDetailPage from "@/pages/product-detail";
 import CheckoutPage from "@/pages/checkout";
 import OrderConfirmationPage from "@/pages/order-confirmation";
+import { useVisitorTracking } from "@/hooks/use-visitor-tracking";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,6 +24,7 @@ const queryClient = new QueryClient({
 });
 
 function AppContent() {
+  useVisitorTracking();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PromoBanner />
